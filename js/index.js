@@ -8,6 +8,8 @@ let ageInputTouched = false;
 let passwordInputTouched = false;
 let repasswordInputTouched = false;
 
+document.getElementById("year").textContent = new Date().getFullYear();
+
 // --------------Start Loader until document load--------------
 $(function() {
   searchByName("").then(() => {
