@@ -106,7 +106,7 @@ async function getMealDetails(mealId) {
   rowData.innerHTML = "";
   searchContainer.innerHTML = "";
   let response = await fetchApi(`lookup.php?i=${mealId}`);
-  if (response) displayMealDetails(response.meals[0]);
+  if (response?.meals) displayMealDetails(response.meals[0]);
 }
 
 function displayMealDetails(meal) {
@@ -206,7 +206,7 @@ function displayCategories(arr) {
 async function getCategoryMeals(category) {
   rowData.innerHTML = "";
   let response = await fetchApi(`filter.php?c=${category}`);
-  if (response) displayMeals(response.meals.slice(0, 20));
+  if (response) displayMeals((response.meals ?? []).slice(0, 20));
 }
 // --------------End of Category methods --------------
 
@@ -235,7 +235,7 @@ function displayArea(arr) {
 async function getAreaMeals(area) {
   rowData.innerHTML = "";
   let response = await fetchApi(`filter.php?a=${area}`);
-  if (response) displayMeals(response.meals.slice(0, 20));
+  if (response) displayMeals((response.meals ?? []).slice(0, 20));
 }
 // --------------End of Area methods --------------
 
@@ -255,7 +255,7 @@ function displayIngredients(arr) {
                     <div onclick="getIngredientsMeals('${arr[i].strIngredient}')" class="rounded-2 text-center pointer">
                             <i class="fa-solid fa-drumstick-bite fa-4x"></i>
                             <h3>${arr[i].strIngredient}</h3>
-                            <p>${arr[i].strDescription.split(" ").slice(0,20).join(" ")}</p>
+                            <p>${(arr[i].strDescription ?? "").split(" ").slice(0,20).join(" ")}</p>
                     </div>
                 </div>`;
   }
@@ -265,7 +265,7 @@ function displayIngredients(arr) {
 async function getIngredientsMeals(ingredient) {
   rowData.innerHTML = "";
   let response = await fetchApi(`filter.php?i=${ingredient}`);
-  if (response) displayMeals(response.meals.slice(0, 20));
+  if (response) displayMeals((response.meals ?? []).slice(0, 20));
 }
 // --------------End of Ingredients methods --------------
 
