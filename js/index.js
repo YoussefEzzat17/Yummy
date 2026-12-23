@@ -88,6 +88,14 @@ function showError() {
 
 // --------------start of Meal methods --------------
 function displayMeals(arr) {
+  if (arr.length == 0) {
+    rowData.innerHTML = `<div class="col-12 text-center py-5">
+                            <i class="fa-solid fa-bowl-food fa-3x mb-3"></i>
+                            <h3>No meals found</h3>
+                            <p>Try another name or letter.</p>
+                          </div>`;
+    return;
+  }
   let cartona = ``;
   for (let i = 0; i < arr.length; i++) {
     cartona += `<div class="col-md-3">
@@ -157,23 +165,37 @@ rowData.innerHTML = cartona;
 function searchInputs() {
   searchContainer.innerHTML = ` <div class="row py-4 ">
                                   <div class="col-md-6 ">
-                                      <input onkeyup="searchByName(this.value)" class="form-control bg-transparent text-white got" type="text" placeholder="Search By Name">
+                                      <input oninput="debounceSearch(searchByName, this.value)" class="form-control bg-transparent text-white got" type="text" placeholder="Search By Name">
                                   </div>
                                   <div class="col-md-6">
-                                      <input onkeyup="searchByFirstLetter(this.value)" maxlength="1" class="form-control bg-transparent text-white got" type="text" placeholder="Search By First Letter">
+                                      <input oninput="debounceSearch(searchByFirstLetter, this.value)" maxlength="1" class="form-control bg-transparent text-white got" type="text" placeholder="Search By First Letter">
                                   </div>
                                 </div>`;
   rowData.innerHTML = "";
 }
 
+let searchTimer;
+let latestSearch = 0;
+
+// Waits until the user stops typing for 400ms before searching.
+function debounceSearch(search, term) {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => search(term.trim()), 400);
+}
+
 async function searchByName(term) {
-  let response = await fetchApi(`search.php?s=${term}`);
+  let searchId = ++latestSearch;
+  let response = await fetchApi(`search.php?s=${encodeURIComponent(term)}`);
+  // A newer search has started, so these results are out of date.
+  if (searchId != latestSearch) return;
   if (response) displayMeals(response.meals ?? []);
 }
 
 async function searchByFirstLetter(term) {
   term == "" ? term = "a" : "";
-  let response = await fetchApi(`search.php?f=${term}`);
+  let searchId = ++latestSearch;
+  let response = await fetchApi(`search.php?f=${encodeURIComponent(term)}`);
+  if (searchId != latestSearch) return;
   if (response) displayMeals(response.meals ?? []);
 }
 // --------------End of Search methods --------------
