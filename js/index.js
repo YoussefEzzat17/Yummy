@@ -108,8 +108,8 @@ function displayMeals(arr) {
   let cartona = ``;
   for (let i = 0; i < arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div data-meal-id="${escapeHtml(arr[i].idMeal)}" class="meal position-relative overflow-hidden rounded-2">
-                        <img src="${escapeHtml(arr[i].strMealThumb)}" class="w-100" alt>
+                    <div data-meal-id="${escapeHtml(arr[i].idMeal)}" role="button" tabindex="0" class="meal position-relative overflow-hidden rounded-2">
+                        <img src="${escapeHtml(arr[i].strMealThumb)}" class="w-100" alt="${escapeHtml(arr[i].strMeal)}" loading="lazy">
                         <div class="layer position-absolute d-flex align-items-center justify-content-center text-black p-2">
                             <h3>${escapeHtml(arr[i].strMeal)}</h3>
                         </div>
@@ -144,7 +144,7 @@ function displayMealDetails(meal) {
   }
   let cartona = ` <div class="col-md-4">
                     <img class="w-100 rounded-3" src="${escapeHtml(meal.strMealThumb)}"
-                        alt="">
+                        alt="${escapeHtml(meal.strMeal)}">
                         <h2>${escapeHtml(meal.strMeal)}</h2>
                   </div>
                   <div class="col-md-8">
@@ -173,6 +173,14 @@ $("#rowData").on("click", "[data-category]", function () { getCategoryMeals(this
 $("#rowData").on("click", "[data-area]", function () { getAreaMeals(this.dataset.area) });
 $("#rowData").on("click", "[data-ingredient]", function () { getIngredientsMeals(this.dataset.ingredient) });
 // --------------End of Meal methods --------------
+
+// Anything that acts as a button can also be used from the keyboard with Enter or Space.
+$(document).on("keydown", "[role=button]", function (e) {
+  if (e.key == "Enter" || e.key == " ") {
+    e.preventDefault();
+    this.click();
+  }
+});
 
 
 // --------------start of Search methods --------------
@@ -227,8 +235,8 @@ function displayCategories(arr) {
   let cartona = ``;
   for(let i = 0; i< arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div data-category="${escapeHtml(arr[i].strCategory)}" class="meal position-relative overflow-hidden rounded-2">
-                        <img class="w-100" src="${escapeHtml(arr[i].strCategoryThumb)}" alt>
+                    <div data-category="${escapeHtml(arr[i].strCategory)}" role="button" tabindex="0" class="meal position-relative overflow-hidden rounded-2">
+                        <img class="w-100" src="${escapeHtml(arr[i].strCategoryThumb)}" alt="${escapeHtml(arr[i].strCategory)}" loading="lazy">
                         <div class="layer position-absolute text-center text-black p-2">
                             <h3>${escapeHtml(arr[i].strCategory)}</h3>
                             <p>${escapeHtml((arr[i].strCategoryDescription ?? "").split(" ").slice(0,20).join(" "))}</p>
@@ -259,7 +267,7 @@ function displayArea(arr) {
   let cartona = ``;
   for(let i = 0; i < arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div data-area="${escapeHtml(arr[i].strArea)}" class="rounded-2 text-center pointer">
+                    <div data-area="${escapeHtml(arr[i].strArea)}" role="button" tabindex="0" class="rounded-2 text-center pointer">
                             <i class="fa-solid fa-house-laptop fa-4x"></i>
                             <h3>${escapeHtml(arr[i].strArea)}</h3>
                     </div>
@@ -288,7 +296,7 @@ function displayIngredients(arr) {
   let cartona = ``;
   for(let i = 0; i< arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div data-ingredient="${escapeHtml(arr[i].strIngredient)}" class="rounded-2 text-center pointer">
+                    <div data-ingredient="${escapeHtml(arr[i].strIngredient)}" role="button" tabindex="0" class="rounded-2 text-center pointer">
                             <i class="fa-solid fa-drumstick-bite fa-4x"></i>
                             <h3>${escapeHtml(arr[i].strIngredient)}</h3>
                             <p>${escapeHtml((arr[i].strDescription ?? "").split(" ").slice(0,20).join(" "))}</p>
