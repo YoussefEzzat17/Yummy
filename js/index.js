@@ -358,6 +358,7 @@ function displayContact() {
                                     </div>
                                 </div>
                                 <button id="submitBtn" disabled class="btn btn-outline-danger px-2 mt-3">Submit</button>
+                                <div id="submitMessage" class="alert alert-success mt-3 d-none" role="status">Thanks! Your message was sent.</div>
                             </div>
                           </div>`;
   submitBtn = document.getElementById("submitBtn");
@@ -380,13 +381,13 @@ function displayContact() {
     repasswordInputTouched = true;
   });
   submitBtn.addEventListener("click", () => {
-    document.getElementById("nameInput").value = "";
-    document.getElementById("emailInput").value = "";
-    document.getElementById("phoneInput").value = "";
-    document.getElementById("ageInput").value = "";
-    document.getElementById("passwordInput").value = "";
-    document.getElementById("repasswordInput").value = "";
-    alert("Submitted");
+    for (let id of ["nameInput", "emailInput", "phoneInput", "ageInput", "passwordInput", "repasswordInput"]) {
+      document.getElementById(id).value = "";
+    }
+    // Start over as a fresh form: nothing touched, no errors, the button disabled again.
+    nameInputTouched = emailInputTouched = phoneInputTouched = ageInputTouched = passwordInputTouched = repasswordInputTouched = false;
+    submitBtn.setAttribute("disabled", true);
+    document.getElementById("submitMessage").classList.replace("d-none", "d-block");
   });
 }
 
