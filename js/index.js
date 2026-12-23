@@ -58,6 +58,34 @@ $("nav .fa-bars").on("click", () => {
 // --------------End of Nav methods --------------
 
 
+// --------------start of API helper --------------
+const API_URL = "https://www.themealdb.com/api/json/v1/1";
+
+// Shows the inner loader while the request runs. Returns null and shows an error message when it fails.
+async function fetchApi(path) {
+  $(".inner-loading").removeClass("d-none");
+  try {
+    let api = await fetch(`${API_URL}/${path}`);
+    if (!api.ok) throw new Error(`Request failed with status ${api.status}`);
+    return await api.json();
+  } catch (error) {
+    showError();
+    return null;
+  } finally {
+    $(".inner-loading").addClass("d-none");
+  }
+}
+
+function showError() {
+  rowData.innerHTML = `<div class="col-12 text-center py-5">
+                          <i class="fa-solid fa-triangle-exclamation fa-3x mb-3"></i>
+                          <h3>Something went wrong</h3>
+                          <p>Check your connection and try again.</p>
+                        </div>`;
+}
+// --------------End of API helper --------------
+
+
 // --------------start of Meal methods --------------
 function displayMeals(arr) {
   let cartona = ``;
@@ -77,13 +105,8 @@ function displayMeals(arr) {
 async function getMealDetails(mealId) {
   rowData.innerHTML = "";
   searchContainer.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${mealId}`);
-  let response = await api.json();
-
-  displayMealDetails(response.meals[0]);
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi(`lookup.php?i=${mealId}`);
+  if (response) displayMealDetails(response.meals[0]);
 }
 
 function displayMealDetails(meal) {
@@ -144,30 +167,14 @@ function searchInputs() {
 }
 
 async function searchByName(term) {
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${term}`);
-  let response = await api.json();
-  if(response.meals) {
-    displayMeals(response.meals);
-  } else {
-    displayMeals([]);
-  }
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi(`search.php?s=${term}`);
+  if (response) displayMeals(response.meals ?? []);
 }
 
 async function searchByFirstLetter(term) {
-  $(".inner-loading").removeClass("d-none");
-
   term == "" ? term = "a" : "";
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?f=${term}`);
-  let response = await api.json();
-  if(response.meals) {
-    displayMeals(response.meals);
-  } else {
-    displayMeals([]);
-  }
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi(`search.php?f=${term}`);
+  if (response) displayMeals(response.meals ?? []);
 }
 // --------------End of Search methods --------------
 
@@ -176,12 +183,8 @@ async function searchByFirstLetter(term) {
 async function getCategories() {
   rowData.innerHTML = "";
   searchContainer.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/categories.php`);
-  let response = await api.json();
-  displayCategories(response.categories);
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi("categories.php");
+  if (response) displayCategories(response.categories);
 }
 
 function displayCategories(arr) {
@@ -202,13 +205,8 @@ function displayCategories(arr) {
 
 async function getCategoryMeals(category) {
   rowData.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${category}`);
-  let response = await api.json();
-
-  displayMeals(response.meals.slice(0, 20))
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi(`filter.php?c=${category}`);
+  if (response) displayMeals(response.meals.slice(0, 20));
 }
 // --------------End of Category methods --------------
 
@@ -217,13 +215,8 @@ async function getCategoryMeals(category) {
 async function getArea() {
   rowData.innerHTML = "";
   searchContainer.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/list.php?a=list`);
-  let response = await api.json();
-
-  displayArea(response.meals);
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi("list.php?a=list");
+  if (response) displayArea(response.meals);
 }
 
 function displayArea(arr) {
@@ -241,13 +234,8 @@ function displayArea(arr) {
 
 async function getAreaMeals(area) {
   rowData.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?a=${area}`);
-  let response = await api.json();
-
-  displayMeals(response.meals.slice(0, 20));
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi(`filter.php?a=${area}`);
+  if (response) displayMeals(response.meals.slice(0, 20));
 }
 // --------------End of Area methods --------------
 
@@ -256,13 +244,8 @@ async function getAreaMeals(area) {
 async function getIngredients() {
   rowData.innerHTML = "";
   searchContainer.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/list.php?i=list`);
-  let response = await api.json();
-
-  displayIngredients(response.meals.slice(0, 20));
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi("list.php?i=list");
+  if (response) displayIngredients(response.meals.slice(0, 20));
 }
 
 function displayIngredients(arr) {
@@ -281,13 +264,8 @@ function displayIngredients(arr) {
 
 async function getIngredientsMeals(ingredient) {
   rowData.innerHTML = "";
-  $(".inner-loading").removeClass("d-none");
-
-  let api = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?i=${ingredient}`);
-  let response = await api.json();
-
-  displayMeals(response.meals.slice(0, 20));
-  $(".inner-loading").addClass("d-none");
+  let response = await fetchApi(`filter.php?i=${ingredient}`);
+  if (response) displayMeals(response.meals.slice(0, 20));
 }
 // --------------End of Ingredients methods --------------
 
