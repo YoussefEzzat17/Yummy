@@ -59,15 +59,6 @@ $("nav .fa-bars").on("click", () => {
 
 
 // --------------start of Meal methods --------------
-async function getMeals() {
-  $(".loading").removeClass("d-none");
-  let api = await fetch("https://www.themealdb.com/api/json/v1/1/search.php?s=");
-  let response = await api.json()
-  displayMeals(response.meals)
-  $(".loading").addClass("d-none");
-}
-getMeals()
-
 function displayMeals(arr) {
   let cartona = ``;
   for (let i = 0; i < arr.length; i++) {
