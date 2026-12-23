@@ -13,7 +13,10 @@ document.getElementById("year").textContent = new Date().getFullYear();
 // --------------Start Loader until document load--------------
 $(function() {
   searchByName("").then(() => {
-    $(".loading").fadeOut(500)
+    // Bootstrap's d-flex is !important and would override the display:none that fadeOut leaves, so drop it once faded.
+    $(".loading").fadeOut(500, function () {
+      $(this).removeClass("d-flex")
+    })
     $("body").css("overflow", "visible")
 })
 })
