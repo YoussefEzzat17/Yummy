@@ -341,19 +341,19 @@ function displayContact() {
                                     <div class="col-md-6">
                                         <input id="ageInput" onkeyup="inputsValidation()" type="number" class="form-control " placeholder="Enter Your Age">
                                         <div id="ageAlert" class="alert alert-danger w-100 mt-2 d-none">
-                                            Enter valid age
+                                            Enter an age from 1 to 120
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <input  id="passwordInput" onkeyup="inputsValidation()" type="password" class="form-control " placeholder="Enter Your Password">
                                         <div id="passwordAlert" class="alert alert-danger w-100 mt-2 d-none">
-                                            Enter valid password *Minimum eight characters, at least one letter and one number:*
+                                            Enter a valid password: at least eight characters, with at least one letter and one number
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <input  id="repasswordInput" onkeyup="inputsValidation()" type="password" class="form-control " placeholder="Repassword">
                                         <div id="repasswordAlert" class="alert alert-danger w-100 mt-2 d-none">
-                                            Enter valid repassword 
+                                            Passwords do not match
                                         </div>
                                     </div>
                                 </div>
@@ -458,14 +458,16 @@ function phoneValidation() {
 }
 
 function ageValidation() {
-  return (/^(0?[1-9]|[1-9][0-9]|[1][1-9][1-9]|200)$/.test(document.getElementById("ageInput").value))
+  let age = Number(document.getElementById("ageInput").value);
+  return Number.isInteger(age) && age >= 1 && age <= 120;
 }
 
 function passwordValidation() {
-  return (/^(?=.*\d)(?=.*[a-z])[0-9a-zA-Z]{8,}$/.test(document.getElementById("passwordInput").value))
+  return (/^(?=.*\d)(?=.*[a-zA-Z]).{8,}$/.test(document.getElementById("passwordInput").value))
 }
 
 function repasswordValidation() {
-  return document.getElementById("repasswordInput").value == document.getElementById("passwordInput").value
+  let repassword = document.getElementById("repasswordInput").value;
+  return repassword != "" && repassword == document.getElementById("passwordInput").value;
 }
 // --------------End of Contact methods --------------
