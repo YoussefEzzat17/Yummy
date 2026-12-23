@@ -162,8 +162,8 @@ function displayMealDetails(meal) {
                         ${tagsStr}
                     </ul>
 
-                    <a target="_blank" href="${escapeHtml(meal.strSource)}" class="btn btn-success">Source</a>
-                    <a target="_blank" href="${escapeHtml(meal.strYoutube)}" class="btn btn-danger">Youtube</a>
+                    ${meal.strSource ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(meal.strSource)}" class="btn btn-success">Source</a>` : ""}
+                    ${meal.strYoutube ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(meal.strYoutube)}" class="btn btn-danger">YouTube</a>` : ""}
                   </div>`;
 rowData.innerHTML = cartona;
 }
