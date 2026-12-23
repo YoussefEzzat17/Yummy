@@ -88,6 +88,14 @@ function showError() {
 
 // --------------start of Meal methods --------------
 function displayMeals(arr) {
+  if (arr.length == 0) {
+    rowData.innerHTML = `<div class="col-12 text-center py-5">
+                            <i class="fa-solid fa-bowl-food fa-3x mb-3"></i>
+                            <h3>No meals found</h3>
+                            <p>Try another name or letter.</p>
+                          </div>`;
+    return;
+  }
   let cartona = ``;
   for (let i = 0; i < arr.length; i++) {
     cartona += `<div class="col-md-3">
