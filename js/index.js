@@ -83,6 +83,15 @@ function showError() {
                           <p>Check your connection and try again.</p>
                         </div>`;
 }
+// Text from the API is escaped before it goes into the page, so a quote or a tag in a name cannot break the HTML.
+function escapeHtml(text) {
+  return String(text ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 // --------------End of API helper --------------
 
 
@@ -99,10 +108,10 @@ function displayMeals(arr) {
   let cartona = ``;
   for (let i = 0; i < arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div onclick="getMealDetails('${arr[i].idMeal}')" class="meal position-relative overflow-hidden rounded-2">
-                        <img src="${arr[i].strMealThumb}" class="w-100" alt>
+                    <div data-meal-id="${escapeHtml(arr[i].idMeal)}" role="button" tabindex="0" class="meal position-relative overflow-hidden rounded-2">
+                        <img src="${escapeHtml(arr[i].strMealThumb)}" class="w-100" alt="${escapeHtml(arr[i].strMeal)}" loading="lazy">
                         <div class="layer position-absolute d-flex align-items-center justify-content-center text-black p-2">
-                            <h3>${arr[i].strMeal}</h3>
+                            <h3>${escapeHtml(arr[i].strMeal)}</h3>
                         </div>
                     </div>
                 </div>`;
@@ -113,7 +122,7 @@ function displayMeals(arr) {
 async function getMealDetails(mealId) {
   rowData.innerHTML = "";
   searchContainer.innerHTML = "";
-  let response = await fetchApi(`lookup.php?i=${mealId}`);
+  let response = await fetchApi(`lookup.php?i=${encodeURIComponent(mealId)}`);
   if (response?.meals) displayMealDetails(response.meals[0]);
 }
 
@@ -123,7 +132,7 @@ function displayMealDetails(meal) {
   let ingredients = ``;
   for(let i = 1; i <= 20; i++) {
     if (meal[`strIngredient${i}`]) {
-      ingredients += `<li class="alert alert-info m-2 p-1">${meal[`strMeasure${i}`]} ${meal[`strIngredient${i}`]}</li>`
+      ingredients += `<li class="alert alert-info m-2 p-1">${escapeHtml(meal[`strMeasure${i}`])} ${escapeHtml(meal[`strIngredient${i}`])}</li>`
   }
   }
   let tags = meal.strTags?.split(",")
@@ -131,18 +140,18 @@ function displayMealDetails(meal) {
   let tagsStr = ''
   for (let i = 0; i < tags.length; i++) {
       tagsStr += `
-      <li class="alert alert-danger m-2 p-1">${tags[i]}</li>`
+      <li class="alert alert-danger m-2 p-1">${escapeHtml(tags[i])}</li>`
   }
   let cartona = ` <div class="col-md-4">
-                    <img class="w-100 rounded-3" src="${meal.strMealThumb}"
-                        alt="">
-                        <h2>${meal.strMeal}</h2>
+                    <img class="w-100 rounded-3" src="${escapeHtml(meal.strMealThumb)}"
+                        alt="${escapeHtml(meal.strMeal)}">
+                        <h2>${escapeHtml(meal.strMeal)}</h2>
                   </div>
                   <div class="col-md-8">
                     <h2>Instructions</h2>
-                    <p>${meal.strInstructions}</p>
-                    <h3><span class="fw-bolder">Area : </span>${meal.strArea}</h3>
-                    <h3><span class="fw-bolder">Category : </span>${meal.strCategory}</h3>
+                    <p>${escapeHtml(meal.strInstructions)}</p>
+                    <h3><span class="fw-bolder">Area : </span>${escapeHtml(meal.strArea)}</h3>
+                    <h3><span class="fw-bolder">Category : </span>${escapeHtml(meal.strCategory)}</h3>
                     <h3>Recipes :</h3>
                     <ul class="list-unstyled d-flex g-3 flex-wrap">
                         ${ingredients}
@@ -153,12 +162,25 @@ function displayMealDetails(meal) {
                         ${tagsStr}
                     </ul>
 
-                    <a target="_blank" href="${meal.strSource}" class="btn btn-success">Source</a>
-                    <a target="_blank" href="${meal.strYoutube}" class="btn btn-danger">Youtube</a>
+                    ${meal.strSource ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(meal.strSource)}" class="btn btn-success">Source</a>` : ""}
+                    ${meal.strYoutube ? `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(meal.strYoutube)}" class="btn btn-danger">YouTube</a>` : ""}
                   </div>`;
 rowData.innerHTML = cartona;
 }
+// One click handler for every card, reading what to open from its data attributes.
+$("#rowData").on("click", "[data-meal-id]", function () { getMealDetails(this.dataset.mealId) });
+$("#rowData").on("click", "[data-category]", function () { getCategoryMeals(this.dataset.category) });
+$("#rowData").on("click", "[data-area]", function () { getAreaMeals(this.dataset.area) });
+$("#rowData").on("click", "[data-ingredient]", function () { getIngredientsMeals(this.dataset.ingredient) });
 // --------------End of Meal methods --------------
+
+// Anything that acts as a button can also be used from the keyboard with Enter or Space.
+$(document).on("keydown", "[role=button]", function (e) {
+  if (e.key == "Enter" || e.key == " ") {
+    e.preventDefault();
+    this.click();
+  }
+});
 
 
 // --------------start of Search methods --------------
@@ -213,11 +235,11 @@ function displayCategories(arr) {
   let cartona = ``;
   for(let i = 0; i< arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div onclick="getCategoryMeals('${arr[i].strCategory}')" class="meal position-relative overflow-hidden rounded-2">
-                        <img class="w-100" src="${arr[i].strCategoryThumb}" alt>
+                    <div data-category="${escapeHtml(arr[i].strCategory)}" role="button" tabindex="0" class="meal position-relative overflow-hidden rounded-2">
+                        <img class="w-100" src="${escapeHtml(arr[i].strCategoryThumb)}" alt="${escapeHtml(arr[i].strCategory)}" loading="lazy">
                         <div class="layer position-absolute text-center text-black p-2">
-                            <h3>${arr[i].strCategory}</h3>
-                            <p>${arr[i].strCategoryDescription.split(" ").slice(0,20).join(" ")}</p>
+                            <h3>${escapeHtml(arr[i].strCategory)}</h3>
+                            <p>${escapeHtml((arr[i].strCategoryDescription ?? "").split(" ").slice(0,20).join(" "))}</p>
                         </div>
                     </div>
                 </div>`;
@@ -227,7 +249,7 @@ function displayCategories(arr) {
 
 async function getCategoryMeals(category) {
   rowData.innerHTML = "";
-  let response = await fetchApi(`filter.php?c=${category}`);
+  let response = await fetchApi(`filter.php?c=${encodeURIComponent(category)}`);
   if (response) displayMeals((response.meals ?? []).slice(0, 20));
 }
 // --------------End of Category methods --------------
@@ -245,9 +267,9 @@ function displayArea(arr) {
   let cartona = ``;
   for(let i = 0; i < arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div onclick="getAreaMeals('${arr[i].strArea}')" class="rounded-2 text-center pointer">
+                    <div data-area="${escapeHtml(arr[i].strArea)}" role="button" tabindex="0" class="rounded-2 text-center pointer">
                             <i class="fa-solid fa-house-laptop fa-4x"></i>
-                            <h3>${arr[i].strArea}</h3>
+                            <h3>${escapeHtml(arr[i].strArea)}</h3>
                     </div>
                 </div>`;
   }
@@ -256,7 +278,7 @@ function displayArea(arr) {
 
 async function getAreaMeals(area) {
   rowData.innerHTML = "";
-  let response = await fetchApi(`filter.php?a=${area}`);
+  let response = await fetchApi(`filter.php?a=${encodeURIComponent(area)}`);
   if (response) displayMeals((response.meals ?? []).slice(0, 20));
 }
 // --------------End of Area methods --------------
@@ -274,10 +296,10 @@ function displayIngredients(arr) {
   let cartona = ``;
   for(let i = 0; i< arr.length; i++) {
     cartona += `<div class="col-md-3">
-                    <div onclick="getIngredientsMeals('${arr[i].strIngredient}')" class="rounded-2 text-center pointer">
+                    <div data-ingredient="${escapeHtml(arr[i].strIngredient)}" role="button" tabindex="0" class="rounded-2 text-center pointer">
                             <i class="fa-solid fa-drumstick-bite fa-4x"></i>
-                            <h3>${arr[i].strIngredient}</h3>
-                            <p>${(arr[i].strDescription ?? "").split(" ").slice(0,20).join(" ")}</p>
+                            <h3>${escapeHtml(arr[i].strIngredient)}</h3>
+                            <p>${escapeHtml((arr[i].strDescription ?? "").split(" ").slice(0,20).join(" "))}</p>
                     </div>
                 </div>`;
   }
@@ -286,7 +308,7 @@ function displayIngredients(arr) {
 
 async function getIngredientsMeals(ingredient) {
   rowData.innerHTML = "";
-  let response = await fetchApi(`filter.php?i=${ingredient}`);
+  let response = await fetchApi(`filter.php?i=${encodeURIComponent(ingredient)}`);
   if (response) displayMeals((response.meals ?? []).slice(0, 20));
 }
 // --------------End of Ingredients methods --------------
